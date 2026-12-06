@@ -18,8 +18,18 @@ import type { Listing, ListingStatus } from "@/types/database";
 const statuses: ListingStatus[] = ["available", "sold"];
 
 export async function GET(request: NextRequest) {
-  const supabase = await createClient();
   const params = request.nextUrl.searchParams;
+  const mine = params.get("mine") === "true";
+  let supabase = await createClient();
+  let ownerId: string | null = null;
+
+  if (mine) {
+    const auth = await requireUser();
+    if (auth.response) return auth.response;
+    supabase = auth.supabase;
+    ownerId = auth.user!.id;
+  }
+
   const page = parsePage(params.get("page"), 1, 1000000);
   const pageSize = parsePage(params.get("pageSize"), 12, 50);
   const categoryId = params.get("categoryId");
@@ -52,6 +62,7 @@ export async function GET(request: NextRequest) {
 
   if (!status || status === "available") dbQuery = dbQuery.eq("status", "available");
   else if (status !== "all") dbQuery = dbQuery.eq("status", status as ListingStatus);
+  if (ownerId) dbQuery = dbQuery.eq("seller_id", ownerId);
   if (categoryId) dbQuery = dbQuery.eq("category_id", categoryId);
   if (query) dbQuery = dbQuery.ilike("title", `%${query}%`);
   if (minPrice !== null) dbQuery = dbQuery.gte("price", Number(minPrice));
