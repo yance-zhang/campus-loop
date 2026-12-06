@@ -176,7 +176,7 @@ for each row execute function public.protect_listing_seller();
 -- ---------------------------------------------------------------------------
 -- Row level security
 -- Visitor: read categories and available listings.
--- User: read profiles, manage their own listings.
+-- User: read their own profile and manage their own listings.
 -- Admin: manage categories, users' roles, and any listing.
 -- ---------------------------------------------------------------------------
 
@@ -198,7 +198,7 @@ create policy "profiles_select_signed_in"
 on public.profiles
 for select
 to authenticated
-using (true);
+using (id = auth.uid() or public.is_admin());
 
 create policy "profiles_update_own_or_admin"
 on public.profiles
