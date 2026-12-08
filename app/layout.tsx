@@ -1,17 +1,6 @@
-/*
- * Name: Louis Lei
- * Date: December 7, 2026
- * Program: CampusLoop Root Layout
- *
- * Input: Child React pages or nested layouts passed via the children prop.
- * Processing: Configures Geist and Geist Mono Google fonts, sets global metadata for CampusLoop,
- * and wraps the application tree in a responsive full-height flex container with antialiasing.
- * Output: Returns the root HTML and body elements rendering the active page content.
- * This layout provides consistent typography and base styling across all CampusLoop routes.
- */
-import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,17 +14,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CampusLoop | Campus Marketplace",
-  description: "Buy, sell, and manage second-hand items across campus with Supabase Auth.",
+  title: "CampusLoop",
+  description: "Buy and sell second-hand items on campus.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
+      <body className="min-h-full flex flex-col bg-[#f5faff] text-slate-900">
+        <SiteHeader />
         {children}
       </body>
     </html>
