@@ -1,3 +1,4 @@
+// Author: Louis Lei (Xiongxian Lei) - Auth & Listings Browse UI
 "use client";
 
 import { useState } from "react";

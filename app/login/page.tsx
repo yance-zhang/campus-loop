@@ -1,3 +1,4 @@
+// Author: Louis Lei (Xiongxian Lei) - Auth & Listings Browse UI
 import { AuthForm } from "@/components/auth-form";
 
 export default function LoginPage() {
