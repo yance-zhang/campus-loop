@@ -1,3 +1,4 @@
+// Author: Louis Lei (Xiongxian Lei) - Auth & Listings Browse UI
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
