@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -25,7 +25,19 @@ function formatPrice(value: number | string) {
   return new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 2 }).format(Number(value));
 }
 
-export default function ListingDetailPage() {
+function ListingDetailSkeleton() {
+  return (
+    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8">
+      <div className="h-5 w-32 animate-pulse rounded bg-sky-100" />
+      <div className="mt-6 grid gap-8 md:grid-cols-2">
+        <div className="aspect-square animate-pulse rounded-md bg-sky-50" />
+        <div className="h-72 animate-pulse rounded-md bg-sky-50" />
+      </div>
+    </main>
+  );
+}
+
+function ListingDetailContent() {
   const { id } = useParams<{ id: string }>();
   const [listing, setListing] = useState<ListingDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -49,7 +61,7 @@ export default function ListingDetailPage() {
     return () => controller.abort();
   }, [id]);
 
-  if (loading) return <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8"><div className="h-5 w-32 animate-pulse rounded bg-sky-100" /><div className="mt-6 grid gap-8 md:grid-cols-2"><div className="aspect-square animate-pulse rounded-md bg-sky-50" /><div className="h-72 animate-pulse rounded-md bg-sky-50" /></div></main>;
+  if (loading) return <ListingDetailSkeleton />;
 
   if (error || !listing) {
     return <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8"><Link href="/" className="text-sm font-medium text-sky-700 hover:text-sky-800">← Browse listings</Link><p role="alert" className="mt-8 rounded-md border border-sky-100 bg-white px-5 py-12 text-center text-sm text-slate-600">{error || "Listing not found."}</p></main>;
@@ -96,5 +108,13 @@ export default function ListingDetailPage() {
         </div>
       </article>
     </main>
+  );
+}
+
+export default function ListingDetailPage() {
+  return (
+    <Suspense fallback={<ListingDetailSkeleton />}>
+      <ListingDetailContent />
+    </Suspense>
   );
 }
